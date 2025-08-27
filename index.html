@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Keyboard Typing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(to right, #ffe4ec, #fbeeff);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 95%;
+      max-width: 600px;
+      background: #fff0f6;
+      padding: 30px 25px;
+      border-radius: 20px;
+      box-shadow: 0 0 25px rgba(255, 182, 193, 0.3);
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 28px;
+      color: #d63384;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: 20px;
+      color: #b5179e;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    input[type="text"] {
+      padding: 12px;
+      width: 85%;
+      margin: 10px 0;
+      border: 1px solid #ffc1d3;
+      border-radius: 8px;
+      font-size: 16px;
+      background-color: #fff6fb;
+      outline-color: #f783ac;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 8px 4px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    button.add-btn {
+      background-color: #f783ac;
+      color: white;
+    }
+
+    button.start-btn {
+      background-color: #b388eb;
+      color: white;
+    }
+
+    .typing-buttons button {
+      background-color: #74c69d;
+      color: white;
+      width: 46%;
+    }
+
+    .word-library {
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .word-library ul,
+    #word-list {
+      list-style-type: none;
+      max-height: 180px;
+      overflow-y: auto;
+      padding: 12px;
+      background: #fff;
+      border: 2px dashed #f3c4df;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+
+    .word-library li,
+    #word-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffeaf4;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #f9c4d2;
+      font-size: 16px;
+      margin-bottom: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .word-label {
+      flex-grow: 1;
+      text-align: left;
+    }
+
+    .typing-buttons {
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    input[type="checkbox"].word-list-checkbox {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border: 2px solid #d63384;
+      border-radius: 5px;
+      position: relative;
+      cursor: not-allowed;
+    }
+
+    input[type="checkbox"].word-list-checkbox:checked {
+      background-color: #d63384;
+      border-color: #d63384;
+    }
+
+    input[type="checkbox"].word-list-checkbox:checked::after {
+      content: "✔";
+      position: absolute;
+      top: -2px;
+      left: 4px;
+      font-size: 16px;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Add Words Section -->
+    <div id="add-screen">
+      <h1>Typing Game</h1>
+      
+      <div class="word-library">
+        <h2>Word List</h2>
+        <ul id="added-words"></ul>
+      </div>
+
+      <input type="text" id="new-word" placeholder="Type a word..." />
+      <button class="add-btn" onclick="addWord()">Add Word</button>
+      <br />
+      <button class="start-btn" onclick="startGame()">Start Game</button>
+    </div>
+
+    <!-- Typing Game Section -->
+    <div id="typing-screen" style="display: none;">
+      <h1>Let's Type!</h1>
+
+      <div class="word-library">
+        <h2>List of Words</h2>
+        <ul id="word-list"></ul>
+      </div>
+
+      <input type="text" id="typing-box" placeholder="Start typing..." />
+      <div class="typing-buttons">
+        <button onclick="checkWord()">Enter</button>
+        <button onclick="clearInput()">Clear</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    let words = [];
+
+    function addWord() {
+      const input = document.getElementById("new-word");
+      const word = input.value.trim();
+
+      if (word && !words.includes(word)) {
+        words.unshift(word); // Add to top
+        input.value = "";
+        renderAddedWords();
+      }
+    }
+
+    function renderAddedWords() {
+      const list = document.getElementById("added-words");
+      list.innerHTML = "";
+      words.forEach((word) => {
+        const li = document.createElement("li");
+        const label = document.createElement("label");
+        label.textContent = word;
+        label.classList.add("word-label");
+        li.appendChild(label);
+        list.appendChild(li);
+      });
+    }
+
+    function startGame() {
+      if (words.length === 0) {
+        alert("Please add some words first");
+        return;
+      }
+
+      document.getElementById("add-screen").style.display = "none";
+      document.getElementById("typing-screen").style.display = "block";
+      renderGameWords();
+    }
+
+    function renderGameWords() {
+      const list = document.getElementById("word-list");
+      list.innerHTML = "";
+      words.forEach((word, index) => {
+        const li = document.createElement("li");
+
+        const label = document.createElement("label");
+        label.htmlFor = `check-${index}`;
+        label.textContent = word;
+        label.classList.add("word-label");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.disabled = true;
+        checkbox.id = `check-${index}`;
+        checkbox.classList.add("word-list-checkbox");
+
+        li.appendChild(label);
+        li.appendChild(checkbox);
+        li.id = `word-${index}`;
+        list.appendChild(li);
+      });
+    }
+
+    function checkWord() {
+      const input = document.getElementById("typing-box");
+      const typed = input.value.trim();
+      const index = words.findIndex(word => word === typed);
+
+      if (index !== -1 && typed !== "") {
+        const checkbox = document.getElementById(`check-${index}`);
+        checkbox.checked = true;
+        words[index] = ""; // Mark word as done
+        input.value = "";
+      } else {
+        alert("Oops! Word not found or already typed");
+      }
+    }
+
+    function clearInput() {
+      document.getElementById("typing-box").value = "";
+    }
+  </script>
+</body>
+</html>
